@@ -1,0 +1,32 @@
+# Node
+node_modules
+
+# Next.js
+frontend/.next
+frontend/out
+
+# NestJS
+backend/dist
+
+# Env
+frontend/.env
+frontend/.env.local
+backend/.env
+
+# Logs
+*.log
+
+# Uploads
+uploads
+
+# IDE
+.vscode
+.idea
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Archives
+*.zip
+hope.zip

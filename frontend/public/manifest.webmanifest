@@ -1,0 +1,16 @@
+{
+  "name": "TITANIUM HOME",
+  "short_name": "TITANIUM HOME",
+  "description": "Furniture and Ceramic",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1E1E1E",
+  "theme_color": "#1E1E1E",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

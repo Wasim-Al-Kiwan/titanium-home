@@ -1,0 +1,272 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+}
+
+enum ProjectType {
+  VILLA
+  APARTMENT
+  OFFICE
+  COMMERCIAL
+}
+
+enum MediaAssetType {
+  IMAGE
+  VIDEO
+}
+
+model Language {
+  code      String   @id
+  name      String
+  isRtl     Boolean  @default(false)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  collectionTranslations    CollectionTranslation[]
+  furnitureItemTranslations FurnitureItemTranslation[]
+  projectTranslations       ProjectTranslation[]
+  testimonialTranslations   TestimonialTranslation[]
+  heroSlideTranslations     HeroSlideTranslation[]
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      UserRole @default(ADMIN)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Collection {
+  id          String   @id @default(uuid())
+  coverImage  String?
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  isFeatured  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  translations CollectionTranslation[]
+  items        FurnitureItem[]
+}
+
+model CollectionTranslation {
+  id               String   @id @default(uuid())
+  collectionId     String
+  languageCode     String
+  title            String
+  slug             String
+  description      String?  @db.Text
+  shortDescription String?
+  metaTitle        String?
+  metaDescription  String?
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  language   Language   @relation(fields: [languageCode], references: [code])
+
+  @@unique([collectionId, languageCode])
+  @@unique([languageCode, slug])
+}
+
+model FurnitureItem {
+  id           String   @id @default(uuid())
+  collectionId String
+  coverImage   String?
+  gallery      String[] @default([])
+  sortOrder    Int      @default(0)
+  isPublished  Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  collection   Collection                @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  translations FurnitureItemTranslation[]
+  media        FurnitureMedia[]
+}
+
+model FurnitureMedia {
+  id              String         @id @default(uuid())
+  furnitureItemId String
+  url             String
+  type            MediaAssetType @default(IMAGE)
+  sortOrder       Int            @default(0)
+  isPrimary       Boolean        @default(false)
+
+  furnitureItem FurnitureItem @relation(fields: [furnitureItemId], references: [id], onDelete: Cascade)
+}
+
+model FurnitureItemTranslation {
+  id              String  @id @default(uuid())
+  furnitureItemId String
+  languageCode    String
+  title           String
+  slug            String
+  description     String? @db.Text
+  story           String? @db.Text
+  metaTitle       String?
+  metaDescription String?
+
+  furnitureItem FurnitureItem @relation(fields: [furnitureItemId], references: [id], onDelete: Cascade)
+  language      Language      @relation(fields: [languageCode], references: [code])
+
+  @@unique([furnitureItemId, languageCode])
+  @@unique([languageCode, slug])
+}
+
+model Project {
+  id           String      @id @default(uuid())
+  type         ProjectType
+  coverImage   String?
+  location     String?
+  year         Int?
+  sortOrder    Int         @default(0)
+  isPublished  Boolean     @default(false)
+  isFeatured   Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  translations ProjectTranslation[]
+  images       ProjectImage[]
+}
+
+model ProjectTranslation {
+  id              String  @id @default(uuid())
+  projectId       String
+  languageCode    String
+  title           String
+  slug            String
+  description     String? @db.Text
+  story           String? @db.Text
+  metaTitle       String?
+  metaDescription String?
+
+  project  Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  language Language @relation(fields: [languageCode], references: [code])
+
+  @@unique([projectId, languageCode])
+  @@unique([languageCode, slug])
+}
+
+model ProjectImage {
+  id        String         @id @default(uuid())
+  projectId String
+  url       String
+  type      MediaAssetType @default(IMAGE)
+  isPrimary Boolean        @default(false)
+  caption   String?
+  sortOrder Int            @default(0)
+  isBefore  Boolean        @default(false)
+  isAfter   Boolean        @default(false)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Testimonial {
+  id          String   @id @default(uuid())
+  avatar      String?
+  rating      Int      @default(5)
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  translations TestimonialTranslation[]
+}
+
+model TestimonialTranslation {
+  id             String @id @default(uuid())
+  testimonialId  String
+  languageCode   String
+  clientName     String
+  clientTitle    String?
+  content        String @db.Text
+
+  testimonial Testimonial @relation(fields: [testimonialId], references: [id], onDelete: Cascade)
+  language    Language    @relation(fields: [languageCode], references: [code])
+
+  @@unique([testimonialId, languageCode])
+}
+
+model HeroSlide {
+  id           String   @id @default(uuid())
+  image        String?
+  imageMediaId String?
+  videoUrl     String?
+  videoMediaId String?
+  ctaUrl       String?
+  sortOrder    Int      @default(0)
+  isPublished  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  imageMedia   Media? @relation("HeroImageMedia", fields: [imageMediaId], references: [id], onDelete: SetNull)
+  videoMedia   Media? @relation("HeroVideoMedia", fields: [videoMediaId], references: [id], onDelete: SetNull)
+  translations HeroSlideTranslation[]
+}
+
+model HeroSlideTranslation {
+  id           String  @id @default(uuid())
+  heroSlideId  String
+  languageCode String
+  title        String
+  subtitle     String?
+  description  String? @db.Text
+  ctaText      String?
+
+  heroSlide HeroSlide @relation(fields: [heroSlideId], references: [id], onDelete: Cascade)
+  language  Language  @relation(fields: [languageCode], references: [code])
+
+  @@unique([heroSlideId, languageCode])
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Media {
+  id           String   @id @default(uuid())
+  filename     String
+  originalName String
+  mimeType     String
+  size         Int
+  url          String
+  width        Int?
+  height       Int?
+  alt          String?
+  createdAt    DateTime @default(now())
+
+  heroImageSlides HeroSlide[] @relation("HeroImageMedia")
+  heroVideoSlides HeroSlide[] @relation("HeroVideoMedia")
+  inspirationItems InspirationItem[]
+}
+
+model InspirationItem {
+  id          String         @id @default(uuid())
+  url         String
+  mediaId     String?
+  type        MediaAssetType @default(IMAGE)
+  sortOrder   Int            @default(0)
+  isPublished Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  media Media? @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+}
